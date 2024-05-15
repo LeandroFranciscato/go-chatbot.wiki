@@ -1,0 +1,1183 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>router: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/chat.go (50.0%)</option>
+				
+				<option value="file1">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/chat_history.go (75.0%)</option>
+				
+				<option value="file2">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/chat_list.go (44.4%)</option>
+				
+				<option value="file3">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/chat_review.go (61.5%)</option>
+				
+				<option value="file4">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/home.go (62.5%)</option>
+				
+				<option value="file5">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/links.go (0.0%)</option>
+				
+				<option value="file6">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/login.go (65.2%)</option>
+				
+				<option value="file7">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/logout.go (0.0%)</option>
+				
+				<option value="file8">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/order_delivered.go (73.3%)</option>
+				
+				<option value="file9">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/order_list.go (61.1%)</option>
+				
+				<option value="file10">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/router.go (0.0%)</option>
+				
+				<option value="file11">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/routes.go (0.0%)</option>
+				
+				<option value="file12">github.com/LeandroFranciscato/go-chatbot/internal/repo/repo.go (61.5%)</option>
+				
+				<option value="file13">github.com/LeandroFranciscato/go-chatbot/internal/usecase/chat/usecase.go (66.7%)</option>
+				
+				<option value="file14">github.com/LeandroFranciscato/go-chatbot/internal/usecase/customer/usecase.go (50.0%)</option>
+				
+				<option value="file15">github.com/LeandroFranciscato/go-chatbot/internal/usecase/flow/usecase.go (97.5%)</option>
+				
+				<option value="file16">github.com/LeandroFranciscato/go-chatbot/internal/usecase/order/usecase.go (75.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package router
+
+import (
+        "html/template"
+        "net/http"
+        "strconv"
+        "time"
+
+        "github.com/LeandroFranciscato/go-chatbot/internal/usecase/flow"
+
+        "github.com/gin-contrib/sessions"
+        "github.com/gin-gonic/gin"
+)
+
+func (router router) chat(group *gin.RouterGroup) <span class="cov0" title="0">{
+        group.POST("help", func(c *gin.Context) </span><span class="cov0" title="0">{
+                customerID := sessions.Default(c).Get("customerID").(string)
+                router.chatHandler(c, router.ChatFlow, customerID)
+        }</span>)
+}
+
+func (router router) chatHandler(c *gin.Context, flow flow.Flow, customerID string) <span class="cov8" title="1">{
+        // retrieve chat history
+        chatHistory, err := flow.GetHistory(c, customerID, "000000000000000000000000")
+        if err != nil </span><span class="cov0" title="0">{
+                c.String(http.StatusInternalServerError, "error finding chat history :"+err.Error())
+                return
+        }</span>
+
+        // identify the step user is
+        <span class="cov8" title="1">step := 1
+        stepStr := c.Request.FormValue("step")
+        if stepStr != "" </span><span class="cov0" title="0">{
+                step, err = strconv.Atoi(stepStr)
+                if err != nil </span><span class="cov0" title="0">{
+                        c.String(http.StatusBadRequest, "error parsing step :"+err.Error())
+                        return
+                }</span>
+        }
+
+        // if user is in a step ahead, just render the chat form
+        <span class="cov8" title="1">chatHistoryStr := c.Request.FormValue("history")
+        if chatHistory.History != "" </span><span class="cov0" title="0">{
+                chatHistoryStr = chatHistory.History
+        }</span>
+
+        // identify if there is an user answer, avoid calling it in the initial step
+        <span class="cov8" title="1">userAnswer := c.Request.FormValue("answer")
+        timestamp := time.Now().Format(time.DateTime)
+        nextStep := step
+        botAnswer := ""
+        if userAnswer != "" </span><span class="cov0" title="0">{
+                chatHistoryStr += `&lt;div class="user-message"&gt;&lt;b&gt;You:&lt;/b&gt; ` + userAnswer + `&lt;br&gt;&lt;small&gt;` + timestamp + `&lt;/small&gt;&lt;/div&gt;`
+                nextStep, botAnswer = flow.Answer(step, userAnswer)
+                chatHistoryStr += `&lt;div class="bot-message"&gt;&lt;b&gt;Bot:&lt;/b&gt; ` + botAnswer + `&lt;br&gt;&lt;small&gt;` + timestamp + `&lt;/small&gt;&lt;/div&gt;`
+        }</span>
+
+        // save the chat history
+        <span class="cov8" title="1">err = flow.SaveHistory(c, nextStep, customerID, "000000000000000000000000", chatHistoryStr)
+        if err != nil </span><span class="cov0" title="0">{
+                c.String(http.StatusInternalServerError, "error registering chat :"+err.Error())
+                return
+        }</span>
+
+        //render chat form
+        <span class="cov8" title="1">c.HTML(http.StatusOK, "chat.html", gin.H{
+                "title":       flow.Name(),
+                "step":        strconv.Itoa(nextStep),
+                "customerID":  customerID,
+                "final":       nextStep == flow.FinalStep(),
+                "historyHTML": template.HTML(chatHistoryStr),
+                "history":     chatHistoryStr,
+        })</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package router
+
+import (
+        "html/template"
+        "net/http"
+
+        "github.com/gin-gonic/gin"
+)
+
+func (router router) chatHistory(group *gin.RouterGroup) <span class="cov8" title="1">{
+
+        group.POST("customer/:customerID/order/:orderID", func(c *gin.Context) </span><span class="cov8" title="1">{
+                customerID := c.Param("customerID")
+                orderID := c.Param("orderID")
+
+                // retrieve chat chat
+                chat, err := router.ReviewFlow.GetHistory(c, customerID, orderID)
+                if err != nil </span><span class="cov0" title="0">{
+                        c.String(http.StatusInternalServerError, "error finding chat history :"+err.Error())
+                        return
+                }</span>
+
+                //render chat form
+                <span class="cov8" title="1">c.HTML(http.StatusOK, "chat.html", gin.H{
+                        "title":       router.ReviewFlow.Name(),
+                        "historyHTML": template.HTML(chat.History),
+                        "readonly":    true,
+                })</span>
+        })
+
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package router
+
+import (
+        "net/http"
+
+        "github.com/gin-contrib/sessions"
+        "github.com/gin-gonic/gin"
+        "go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+func (router router) chatList(group *gin.RouterGroup) <span class="cov0" title="0">{
+
+        group.GET("list", func(c *gin.Context) </span><span class="cov0" title="0">{
+                customerID := sessions.Default(c).Get("customerID").(string)
+                router.chatListHandler(c, customerID)
+        }</span>)
+}
+
+func (router router) chatListHandler(c *gin.Context, customerID string) <span class="cov8" title="1">{
+        customerObjID, _ := primitive.ObjectIDFromHex(customerID)
+
+        chatList, err := router.Chat.FindByCustomer(c, customerObjID)
+        if err != nil </span><span class="cov0" title="0">{
+                c.String(http.StatusBadRequest, "error finding chat list: "+err.Error())
+                return
+        }</span>
+
+        <span class="cov8" title="1">c.HTML(http.StatusOK, "chat_list.html", gin.H{
+                "chatList": chatList,
+        })</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package router
+
+import (
+        "bytes"
+        "encoding/json"
+        "errors"
+        "html/template"
+        "net/http"
+        "strconv"
+        "time"
+
+        "github.com/LeandroFranciscato/go-chatbot/internal/domain/entity"
+        "github.com/LeandroFranciscato/go-chatbot/internal/usecase/flow"
+
+        "github.com/gin-gonic/gin"
+        "go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+func (router router) chatReview(group *gin.RouterGroup) <span class="cov8" title="1">{
+        group.POST("review/customer/:customerID/order/:orderID", func(c *gin.Context) </span><span class="cov8" title="1">{
+                router.reviewChatHandler(c, router.ReviewFlow)
+        }</span>)
+}
+
+func (router router) reviewChatHandler(c *gin.Context, flow flow.Flow) <span class="cov8" title="1">{
+        // retrieve chat history
+        customerID := c.Param("customerID")
+        orderID := c.Param("orderID")
+        chatHistory, err := flow.GetHistory(c, customerID, orderID)
+        if err != nil </span><span class="cov0" title="0">{
+                c.String(http.StatusInternalServerError, "error finding chat history :"+err.Error())
+                return
+        }</span>
+
+        // retrieve order
+        <span class="cov8" title="1">orderStr, order, err := router.getOrder(c, customerID, orderID)
+        if err != nil </span><span class="cov0" title="0">{
+                c.String(http.StatusInternalServerError, "error finding order :"+err.Error())
+                return
+        }</span>
+
+        // identify the step user is
+        <span class="cov8" title="1">step := 1
+        stepStr := c.Request.FormValue("step")
+        if stepStr != "" </span><span class="cov0" title="0">{
+                step, err = strconv.Atoi(stepStr)
+                if err != nil </span><span class="cov0" title="0">{
+                        c.String(http.StatusBadRequest, "error parsing step :"+err.Error())
+                        return
+                }</span>
+        }
+
+        // if user is in a step ahead, just render the chat form
+        <span class="cov8" title="1">if chatHistory.CurrentStep &gt; step </span><span class="cov0" title="0">{
+                c.HTML(http.StatusOK, "chat_review.html", gin.H{
+                        "title":       flow.Name(),
+                        "step":        strconv.Itoa(chatHistory.CurrentStep),
+                        "customerID":  customerID,
+                        "orderID":     orderID,
+                        "final":       chatHistory.CurrentStep == flow.FinalStep(),
+                        "order":       orderStr,
+                        "historyHTML": template.HTML(chatHistory.History),
+                        "history":     chatHistory.History,
+                })
+                return
+        }</span>
+
+        // identify if there is an user answer, avoid calling it in the initial step
+        <span class="cov8" title="1">chatHistoryStr := c.Request.FormValue("history")
+        userAnswer := c.Request.FormValue("answer")
+        timestamp := time.Now().Format(time.DateTime)
+        nextStep := step
+        botAnswer := ""
+        if userAnswer != "" </span><span class="cov0" title="0">{
+                chatHistoryStr += `&lt;div class="user-message"&gt;&lt;b&gt;You:&lt;/b&gt; ` + userAnswer + `&lt;br&gt;&lt;small&gt;` + timestamp + `&lt;/small&gt;&lt;/div&gt;`
+                nextStep, botAnswer = flow.Answer(step, userAnswer)
+                chatHistoryStr += `&lt;div class="bot-message"&gt;&lt;b&gt;Bot:&lt;/b&gt; ` + botAnswer + `&lt;br&gt;&lt;small&gt;` + timestamp + `&lt;/small&gt;&lt;/div&gt;`
+        }</span>
+
+        // ask the user the next botQuestion
+        <span class="cov8" title="1">botQuestion := flow.Ask(nextStep)
+        if err != nil </span><span class="cov0" title="0">{
+                c.String(http.StatusInternalServerError, "error asking :"+err.Error())
+                return
+        }</span>
+
+        // replace order variables
+        <span class="cov8" title="1">botQuestionReplaced, err := router.replaceOrderVariables(botQuestion, order)
+        if err != nil </span><span class="cov0" title="0">{
+                c.String(http.StatusInternalServerError, "error replacing order variables :"+err.Error())
+                return
+        }</span>
+        <span class="cov8" title="1">chatHistoryStr += `&lt;div class="bot-message"&gt;&lt;b&gt;Bot:&lt;/b&gt; ` + botQuestionReplaced + `&lt;br&gt;&lt;small&gt;` + timestamp + `&lt;/small&gt;&lt;/div&gt;`
+
+        // save the chat history
+        err = flow.SaveHistory(c, nextStep, customerID, orderID, chatHistoryStr)
+        if err != nil </span><span class="cov0" title="0">{
+                c.String(http.StatusInternalServerError, "error registering chat :"+err.Error())
+                return
+        }</span>
+
+        //render chat form
+        <span class="cov8" title="1">c.HTML(http.StatusOK, "chat_review.html", gin.H{
+                "title":       flow.Name(),
+                "step":        strconv.Itoa(nextStep),
+                "customerID":  customerID,
+                "orderID":     orderID,
+                "final":       nextStep == flow.FinalStep(),
+                "order":       orderStr,
+                "historyHTML": template.HTML(chatHistoryStr),
+                "history":     chatHistoryStr,
+        })</span>
+}
+
+// getOrder retrieves order from db only in the first step, then reuse it
+func (router router) getOrder(c *gin.Context, customerID string, orderID string) (orderStr string, order entity.Order, err error) <span class="cov8" title="1">{
+
+        if orderStr == "" </span><span class="cov8" title="1">{
+                customerObjID, _ := primitive.ObjectIDFromHex(customerID)
+                orderObjID, _ := primitive.ObjectIDFromHex(orderID)
+
+                order, err = router.Order.FindOne(c, customerObjID, orderObjID)
+                if err != nil </span><span class="cov0" title="0">{
+                        return "", entity.Order{}, errors.New("error finding order: " + err.Error())
+                }</span>
+
+                <span class="cov8" title="1">orderBytes, _ := json.Marshal(order)
+                orderStr = string(orderBytes)</span>
+        } else<span class="cov0" title="0"> {
+                err = json.Unmarshal([]byte(orderStr), &amp;order)
+                if err != nil </span><span class="cov0" title="0">{
+                        return "", entity.Order{}, errors.New("error unmarshalling order: " + err.Error())
+                }</span>
+        }
+
+        <span class="cov8" title="1">return orderStr, order, nil</span>
+}
+
+// replaceOrderVariables replaces order variables in the botQuestion html
+func (router router) replaceOrderVariables(botQuestion string, order entity.Order) (string, error) <span class="cov8" title="1">{
+        tmpl, err := template.New("question").Parse(botQuestion)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", errors.New("error creating templace :" + err.Error())
+        }</span>
+
+        <span class="cov8" title="1">var botQuestionBuff bytes.Buffer
+        err = tmpl.Execute(&amp;botQuestionBuff, order)
+        if err != nil </span><span class="cov0" title="0">{
+                return "", errors.New("error executing template :" + err.Error())
+        }</span>
+        <span class="cov8" title="1">return botQuestionBuff.String(), nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package router
+
+import (
+        "net/http"
+
+        "github.com/gin-contrib/sessions"
+        "github.com/gin-gonic/gin"
+)
+
+func (router router) home() <span class="cov8" title="1">{
+
+        router.Engine.GET("/home", func(c *gin.Context) </span><span class="cov8" title="1">{
+                customerID := sessions.Default(c).Get("customerID")
+                if customerID != nil </span><span class="cov0" title="0">{
+                        c.HTML(http.StatusOK, "links.html", gin.H{})
+                        return
+                }</span>
+                <span class="cov8" title="1">c.HTML(http.StatusOK, "home.html", gin.H{})</span>
+        })
+
+        <span class="cov8" title="1">router.Engine.GET("/", func(ctx *gin.Context) </span><span class="cov0" title="0">{
+                ctx.Redirect(http.StatusPermanentRedirect, "/home")
+        }</span>)
+
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package router
+
+import (
+        "net/http"
+
+        "github.com/gin-gonic/gin"
+)
+
+func (router router) links(group *gin.RouterGroup) <span class="cov0" title="0">{
+        group.POST("/links", func(c *gin.Context) </span><span class="cov0" title="0">{
+                c.HTML(http.StatusOK, "links.html", gin.H{})
+        }</span>)
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package router
+
+import (
+        "crypto/md5"
+        "encoding/hex"
+        "errors"
+        "net/http"
+
+        "github.com/gin-contrib/sessions"
+        "github.com/gin-gonic/gin"
+)
+
+func (router router) login() <span class="cov8" title="1">{
+
+        router.Engine.POST("/login", func(ctx *gin.Context) </span><span class="cov8" title="1">{
+                email := ctx.Request.FormValue("email")
+                password := ctx.Request.FormValue("password")
+
+                hash := md5.New()
+                _, err := hash.Write([]byte(password))
+                if err != nil </span><span class="cov0" title="0">{
+                        ctx.String(http.StatusInternalServerError, errors.New("error hashing password: "+err.Error()).Error())
+                        return
+                }</span>
+                <span class="cov8" title="1">hashedPass := hex.EncodeToString(hash.Sum(nil))
+
+                customer, err := router.Customer.Login(ctx, email, hashedPass)
+                if err != nil </span><span class="cov0" title="0">{
+                        ctx.String(http.StatusInternalServerError, errors.New("error login in: "+err.Error()).Error())
+                        return
+                }</span>
+
+                <span class="cov8" title="1">if customer.Email == "" </span><span class="cov0" title="0">{
+                        ctx.HTML(http.StatusUnauthorized, "home.html", gin.H{
+                                "message": "email/password incorrect",
+                        })
+                        return
+                }</span>
+
+                <span class="cov8" title="1">session := sessions.Default(ctx)
+                session.Set("customerID", customer.ID.Hex())
+                err = session.Save()
+                if err != nil </span><span class="cov0" title="0">{
+                        ctx.String(http.StatusInternalServerError, errors.New("error saving session: "+err.Error()).Error())
+                        return
+                }</span>
+
+                <span class="cov8" title="1">ctx.Redirect(http.StatusPermanentRedirect, "/portal/links")</span>
+        })
+
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package router
+
+import (
+        "errors"
+        "fmt"
+        "net/http"
+
+        "github.com/gin-contrib/sessions"
+        "github.com/gin-gonic/gin"
+)
+
+func (router router) logout(group *gin.RouterGroup) <span class="cov0" title="0">{
+
+        group.GET("logout", func(ctx *gin.Context) </span><span class="cov0" title="0">{
+
+                session := sessions.Default(ctx)
+                session.Clear()
+                err := session.Save()
+                if err != nil </span><span class="cov0" title="0">{
+                        ctx.String(http.StatusInternalServerError, errors.New("error saving session: "+err.Error()).Error())
+                        return
+                }</span>
+
+                <span class="cov0" title="0">customerID := sessions.Default(ctx).Get("customerID")
+                fmt.Printf("customerID: %v\n", customerID)
+
+                ctx.HTML(http.StatusOK, "home.html", gin.H{})</span>
+        })
+
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package router
+
+import (
+        "fmt"
+        "net/http"
+
+        "github.com/LeandroFranciscato/go-chatbot/internal/domain/entity"
+
+        "github.com/gin-gonic/gin"
+        "go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+func (router router) orderDelivered(group *gin.RouterGroup) <span class="cov8" title="1">{
+
+        group.POST("/customer/:customerID/order/:orderID/delivered", func(c *gin.Context) </span><span class="cov8" title="1">{
+
+                customerID := c.Param("customerID")
+                customerObjID, _ := primitive.ObjectIDFromHex(customerID)
+
+                orderID := c.Param("orderID")
+                orderObjID, _ := primitive.ObjectIDFromHex(orderID)
+
+                order, err := router.Order.FindOne(c, customerObjID, orderObjID)
+                if err != nil </span><span class="cov0" title="0">{
+                        c.String(http.StatusBadRequest, "error finding order: "+err.Error())
+                        return
+                }</span>
+
+                <span class="cov8" title="1">order.Status = entity.OrderStatusDelivered
+                if err = router.Order.UpdateOne(c, order); err != nil </span><span class="cov0" title="0">{
+                        c.String(http.StatusInternalServerError, "error updating order: "+err.Error())
+                        return
+                }</span>
+
+                <span class="cov8" title="1">reviewFlowRoute := fmt.Sprintf("/portal/chat/review/customer/%s/order/%s", customerID, orderID)
+                c.Redirect(http.StatusPermanentRedirect, reviewFlowRoute)</span>
+        })
+
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package router
+
+import (
+        "net/http"
+
+        "github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/dto"
+
+        "github.com/gin-contrib/sessions"
+        "github.com/gin-gonic/gin"
+        "go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+func (router router) orderList(group *gin.RouterGroup) <span class="cov0" title="0">{
+
+        group.GET("order/list", func(c *gin.Context) </span><span class="cov0" title="0">{
+                customerID := sessions.Default(c).Get("customerID").(string)
+                router.orderListHandler(c, customerID)
+        }</span>)
+}
+
+func (router router) orderListHandler(c *gin.Context, customerID string) <span class="cov8" title="1">{
+        customerObjID, _ := primitive.ObjectIDFromHex(customerID)
+        orders, err := router.Order.FindByCustomer(c, customerObjID)
+        if err != nil </span><span class="cov0" title="0">{
+                c.String(http.StatusBadRequest, "error finding orders: "+err.Error())
+                return
+        }</span>
+
+        <span class="cov8" title="1">var ordersDto []dto.Order
+        for _, order := range orders </span><span class="cov8" title="1">{
+                orderDto := dto.Order{Order: order}
+                chatHistory, err := router.ReviewFlow.GetHistory(c, customerID, order.ID.Hex())
+                if err != nil </span><span class="cov0" title="0">{
+                        c.String(http.StatusBadRequest, "error finding chat history: "+err.Error())
+                        return
+                }</span>
+                <span class="cov8" title="1">orderDto.ChatStatus = chatHistory.Status
+                ordersDto = append(ordersDto, orderDto)</span>
+        }
+
+        <span class="cov8" title="1">c.HTML(http.StatusOK, "order_list.html", gin.H{
+                "orders": ordersDto,
+        })</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package router
+
+import (
+        "github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest"
+)
+
+type router struct {
+        rest.Server
+}
+
+func New(server rest.Server) router <span class="cov0" title="0">{
+        return router{
+                Server: server,
+        }
+}</span>
+
+func (router router) InitRoutes() <span class="cov0" title="0">{
+        router.loadHTMLFiles()
+        router.routes()
+}</span>
+
+func (router router) loadHTMLFiles() <span class="cov0" title="0">{
+        files := []string{
+                "files/home.html",
+                "files/links.html",
+                "files/chat_review.html",
+                "files/order_list.html",
+                "files/chat_list.html",
+                "files/chat.html",
+        }
+        router.Engine.LoadHTMLFiles(files...)
+}</span>
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package router
+
+import (
+        "fmt"
+        "net/http"
+
+        "github.com/gin-contrib/sessions"
+        "github.com/gin-gonic/gin"
+)
+
+func (router router) routes() <span class="cov0" title="0">{
+        router.publicRoutes()
+        router.privateRoutes()
+}</span>
+
+func (router router) publicRoutes() <span class="cov0" title="0">{
+        router.login()
+        router.home()
+}</span>
+
+func (router router) privateRoutes() <span class="cov0" title="0">{
+        portalGroup := router.Engine.Group("/portal")
+        portalGroup.Use(router.authMiddleware)
+
+        router.links(portalGroup)
+        router.orderList(portalGroup)
+        router.orderDelivered(portalGroup)
+        router.logout(portalGroup)
+
+        chatGroup := portalGroup.Group("/chat")
+        router.chat(chatGroup)
+        router.chatReview(chatGroup)
+        router.chatHistory(chatGroup)
+        router.chatList(chatGroup)
+}</span>
+
+func (router router) authMiddleware(ctx *gin.Context) <span class="cov0" title="0">{
+        // validate if user is logged in
+        customerID := sessions.Default(ctx).Get("customerID")
+        if customerID == nil </span><span class="cov0" title="0">{
+                fmt.Println("User not logged in")
+                ctx.AbortWithStatus(http.StatusUnauthorized)
+        }</span>
+
+        // validate if the logged user is the owner of the data
+        <span class="cov0" title="0">customerIDParam := ctx.Param("customerID")
+        if customerIDParam != "" &amp;&amp; customerID != customerIDParam </span><span class="cov0" title="0">{
+                fmt.Println("User not authorized to access this data")
+                ctx.AbortWithStatus(http.StatusForbidden)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">package repo
+
+import (
+        "context"
+        "errors"
+
+        "github.com/LeandroFranciscato/go-chatbot/internal/domain/entity"
+
+        "go.mongodb.org/mongo-driver/bson"
+        "go.mongodb.org/mongo-driver/bson/primitive"
+        "go.mongodb.org/mongo-driver/mongo"
+        "go.mongodb.org/mongo-driver/mongo/options"
+)
+
+type Repo[T entity.Entity] interface {
+        Find(ctx context.Context, filter bson.D, opts ...*options.FindOptions) (records []T, err error)
+        FindOne(ctx context.Context, filter bson.D) (T, error)
+        InsertOne(ctx context.Context, entity T) (primitive.ObjectID, error)
+        InsertMany(ctx context.Context, entities []T) error
+        DeleteMany(ctx context.Context, filter bson.D) error
+        UpdateOne(ctx context.Context, entity T) error
+}
+
+type Collection interface {
+        Find(ctx context.Context, filter interface{}, opts ...*options.FindOptions) (cur *mongo.Cursor, err error)
+        FindOne(ctx context.Context, filter interface{}, opts ...*options.FindOneOptions) *mongo.SingleResult
+        InsertOne(ctx context.Context, document interface{}, opts ...*options.InsertOneOptions) (*mongo.InsertOneResult, error)
+        InsertMany(ctx context.Context, documents []interface{}, opts ...*options.InsertManyOptions) (*mongo.InsertManyResult, error)
+        DeleteMany(ctx context.Context, filter interface{}, opts ...*options.DeleteOptions) (*mongo.DeleteResult, error)
+        UpdateOne(ctx context.Context, filter interface{}, update interface{}, opts ...*options.UpdateOptions) (*mongo.UpdateResult, error)
+}
+
+type repo[T entity.Entity] struct {
+        collection Collection
+}
+
+func New[T entity.Entity](uri, user, pass, db, collection string) (Repo[T], error) <span class="cov0" title="0">{
+        repo := repo[T]{}
+        client, err := mongo.Connect(
+                context.Background(),
+                options.Client().
+                        ApplyURI(uri).
+                        SetAuth(options.Credential{
+                                Username: user,
+                                Password: pass,
+                        }),
+        )
+        if err != nil </span><span class="cov0" title="0">{
+                return repo, errors.New("error creating mongo client: " + err.Error())
+        }</span>
+        <span class="cov0" title="0">repo.collection = client.Database(db).Collection(collection)
+        return repo, nil</span>
+}
+
+func (repo repo[T]) Find(ctx context.Context, filter bson.D, opts ...*options.FindOptions) (records []T, err error) <span class="cov8" title="1">{
+        records = []T{}
+        cur, err := repo.collection.Find(ctx, filter, opts...)
+        defer func() </span><span class="cov8" title="1">{
+                _ = cur.Close(ctx)
+        }</span>()
+        <span class="cov8" title="1">if err != nil </span><span class="cov0" title="0">{
+                return records, errors.New("error finding objects:" + err.Error())
+        }</span>
+        <span class="cov8" title="1">if err = cur.All(ctx, &amp;records); err != nil </span><span class="cov0" title="0">{
+                return records, errors.New("error parsing results: " + err.Error())
+        }</span>
+        <span class="cov8" title="1">return records, nil</span>
+}
+
+func (repo repo[T]) FindOne(ctx context.Context, filter bson.D) (result T, err error) <span class="cov8" title="1">{
+        err = repo.collection.FindOne(ctx, filter).Decode(&amp;result)
+        if err != nil </span><span class="cov0" title="0">{
+                if err != mongo.ErrNoDocuments </span><span class="cov0" title="0">{
+                        return result, errors.New("error finding object:" + err.Error())
+                }</span>
+        }
+        <span class="cov8" title="1">return result, nil</span>
+}
+
+func (repo repo[T]) InsertOne(ctx context.Context, entity T) (id primitive.ObjectID, err error) <span class="cov8" title="1">{
+        res, err := repo.collection.InsertOne(ctx, entity)
+        if err != nil </span><span class="cov0" title="0">{
+                return id, errors.New("error insertind entity:" + err.Error())
+        }</span>
+
+        <span class="cov8" title="1">return res.InsertedID.(primitive.ObjectID), nil</span>
+}
+
+func (repo repo[T]) InsertMany(ctx context.Context, entities []T) error <span class="cov8" title="1">{
+        iEntities := []any{}
+        for _, entity := range entities </span><span class="cov0" title="0">{
+                iEntities = append(iEntities, entity)
+        }</span>
+        <span class="cov8" title="1">_, err := repo.collection.InsertMany(ctx, iEntities)
+        if err != nil </span><span class="cov0" title="0">{
+                return errors.New("error inserting entity:" + err.Error())
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (repo repo[T]) DeleteMany(ctx context.Context, filter bson.D) error <span class="cov8" title="1">{
+        _, err := repo.collection.DeleteMany(ctx, filter)
+        if err != nil </span><span class="cov0" title="0">{
+                return errors.New("error deleting entity:" + err.Error())
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (repo repo[T]) UpdateOne(ctx context.Context, entity T) error <span class="cov8" title="1">{
+        _, err := repo.collection.UpdateOne(
+                ctx,
+                bson.D{
+                        {Key: "_id", Value: entity.GetID()},
+                },
+                bson.D{
+                        {Key: "$set", Value: entity},
+                },
+        )
+        if err != nil </span><span class="cov0" title="0">{
+                return errors.New("error updating entity:" + err.Error())
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package chat
+
+import (
+        "context"
+
+        "github.com/LeandroFranciscato/go-chatbot/internal/domain/entity"
+        "github.com/LeandroFranciscato/go-chatbot/internal/repo"
+
+        "go.mongodb.org/mongo-driver/bson"
+        "go.mongodb.org/mongo-driver/bson/primitive"
+        "go.mongodb.org/mongo-driver/mongo/options"
+)
+
+type Chat interface {
+        FindByCustomer(ctx context.Context, customerID primitive.ObjectID) ([]entity.Chat, error)
+}
+
+type useCase struct {
+        repo repo.Repo[entity.Chat]
+}
+
+func New(repo repo.Repo[entity.Chat]) Chat <span class="cov0" title="0">{
+        return &amp;useCase{
+                repo: repo,
+        }
+}</span>
+
+func (u *useCase) FindByCustomer(ctx context.Context, customerID primitive.ObjectID) ([]entity.Chat, error) <span class="cov8" title="1">{
+        opts := options.Find().SetSort(bson.D{{Key: "timestamp", Value: -1}})
+        return u.repo.Find(ctx,
+                bson.D{
+                        {Key: "customer_id", Value: customerID},
+                },
+                opts,
+        )
+
+}</span>
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package customer
+
+import (
+        "context"
+
+        "github.com/LeandroFranciscato/go-chatbot/internal/domain/entity"
+        "github.com/LeandroFranciscato/go-chatbot/internal/repo"
+
+        "go.mongodb.org/mongo-driver/bson"
+)
+
+type Customer interface {
+        Login(ctx context.Context, email, password string) (entity.Customer, error)
+}
+
+type useCase struct {
+        repo repo.Repo[entity.Customer]
+}
+
+func New(repo repo.Repo[entity.Customer]) Customer <span class="cov0" title="0">{
+        return useCase{repo}
+}</span>
+
+func (usecase useCase) Login(ctx context.Context, email, password string) (entity.Customer, error) <span class="cov8" title="1">{
+        return usecase.repo.FindOne(ctx,
+                bson.D{
+                        {Key: "$and", Value: bson.A{
+                                bson.D{{Key: "email", Value: email}},
+                                bson.D{{Key: "password", Value: password}}},
+                        },
+                },
+        )
+}</span>
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package flow
+
+import (
+        "context"
+        _ "embed"
+        "encoding/json"
+        "errors"
+        "log"
+        "strconv"
+        "strings"
+        "sync"
+
+        "github.com/LeandroFranciscato/go-chatbot/internal/domain/api"
+        "github.com/LeandroFranciscato/go-chatbot/internal/domain/entity"
+        "github.com/LeandroFranciscato/go-chatbot/internal/repo"
+        "github.com/LeandroFranciscato/go-chatbot/internal/util"
+
+        "github.com/jdkato/prose/v2"
+        "go.mongodb.org/mongo-driver/bson"
+        "go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+//go:embed files/stop_words.json
+var stopWordsJson []byte
+
+type Flow interface {
+        ID() string
+        FinalStep() int
+        Name() string
+        Ask(step int) string
+        Answer(step int, userAnswer string) (int, string)
+        SaveHistory(ctx context.Context, step int, customerID string, orderID string, history string) error
+        GetHistory(ctx context.Context, customerID string, orderID string) (entity.Chat, error)
+}
+
+type useCase struct {
+        stopWords map[string]struct{}
+        flow      api.Flow
+        chatRepo  repo.Repo[entity.Chat]
+        timer     util.Time
+}
+
+func New(flowJson []byte, chatHistoryRepo repo.Repo[entity.Chat]) (Flow, error) <span class="cov8" title="1">{
+        usecase := useCase{
+                chatRepo: chatHistoryRepo,
+                timer:    util.NewTimer(),
+        }
+
+        err := json.Unmarshal(flowJson, &amp;usecase.flow)
+        if err != nil </span><span class="cov8" title="1">{
+                return usecase, errors.New("error parsing flow: " + err.Error())
+        }</span>
+
+        <span class="cov8" title="1">err = json.Unmarshal(stopWordsJson, &amp;usecase.stopWords)
+        if err != nil </span><span class="cov8" title="1">{
+                return usecase, errors.New("error parsing stopWords: " + err.Error())
+        }</span>
+        <span class="cov8" title="1">return usecase, nil</span>
+}
+
+func (usecase useCase) ID() string <span class="cov8" title="1">{
+        return usecase.flow.ID
+}</span>
+
+func (usecase useCase) FinalStep() int <span class="cov8" title="1">{
+        return usecase.flow.FinalStep
+}</span>
+
+func (usecase useCase) Name() string <span class="cov8" title="1">{
+        return usecase.flow.Name
+}</span>
+
+func (usecase useCase) Ask(step int) string <span class="cov8" title="1">{
+        return usecase.flow.Steps[strconv.Itoa(step)].Question
+}</span>
+
+func (usecase useCase) Answer(step int, userAnswer string) (int, string) <span class="cov8" title="1">{
+        reviewFlowStep := usecase.flow.Steps[strconv.Itoa(step)]
+        intent := usecase.identifyIntent(userAnswer, reviewFlowStep.IntentsDataset)
+        intentAnswer, ok := reviewFlowStep.IntentConfig[intent]
+        if !ok </span><span class="cov8" title="1">{
+                return usecase.flow.FinalStep, ""
+        }</span>
+        <span class="cov8" title="1">nextStep, _ := strconv.Atoi(intentAnswer.NextStep)
+        return nextStep, intentAnswer.Answer</span>
+}
+
+func (usecase useCase) SaveHistory(ctx context.Context, step int, customerID string, orderID string, history string) error <span class="cov8" title="1">{
+        chatHistory, err := usecase.GetHistory(ctx, customerID, orderID)
+        if err != nil </span><span class="cov8" title="1">{
+                return errors.New("error finding chat history: " + err.Error())
+        }</span>
+        <span class="cov8" title="1">if chatHistory.ID.IsZero() </span><span class="cov8" title="1">{
+                customerObjID, _ := primitive.ObjectIDFromHex(customerID)
+                orderObjID, _ := primitive.ObjectIDFromHex(orderID)
+
+                _, err = usecase.chatRepo.InsertOne(ctx, entity.Chat{
+                        CustomerID:  customerObjID,
+                        OrderID:     orderObjID,
+                        History:     history,
+                        Status:      entity.ChatStatusInProgress,
+                        Timestamp:   usecase.timer.Now(),
+                        CurrentStep: step,
+                })
+                if err != nil </span><span class="cov8" title="1">{
+                        return errors.New("error inserting chat history: " + err.Error())
+                }</span>
+                <span class="cov8" title="1">return nil</span>
+        }
+
+        <span class="cov8" title="1">chatHistory.History = history
+        chatHistory.CurrentStep = step
+        if usecase.flow.FinalStep == step </span><span class="cov8" title="1">{
+                chatHistory.Status = entity.ChatStatusDone
+        }</span>
+        <span class="cov8" title="1">err = usecase.chatRepo.UpdateOne(ctx, chatHistory)
+        if err != nil </span><span class="cov8" title="1">{
+                return errors.New("error updating chat history: " + err.Error())
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (usecase useCase) GetHistory(ctx context.Context, customerID string, orderID string) (entity.Chat, error) <span class="cov8" title="1">{
+        customerObjID, _ := primitive.ObjectIDFromHex(customerID)
+        orderObjID, _ := primitive.ObjectIDFromHex(orderID)
+
+        chatHistory, err := usecase.chatRepo.FindOne(ctx,
+                bson.D{
+                        {Key: "$and", Value: bson.A{
+                                bson.D{{Key: "customer_id", Value: customerObjID}},
+                                bson.D{{Key: "order_id", Value: orderObjID}}},
+                        },
+                },
+        )
+        if err != nil </span><span class="cov8" title="1">{
+                return entity.Chat{}, errors.New("error finding chat history: " + err.Error())
+        }</span>
+        <span class="cov8" title="1">return chatHistory, nil</span>
+}
+
+func (usecase useCase) identifyIntent(message string, intents map[string]string) string <span class="cov8" title="1">{
+        doc, err := prose.NewDocument(message)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatal(err)
+        }</span>
+        <span class="cov8" title="1">messageTokens := usecase.removeStopWords(doc.Tokens())
+
+        maxMatch := 0.0
+        bestIntent := "unknown"
+
+        mu := sync.Mutex{}
+        wg := sync.WaitGroup{}
+        wg.Add(len(intents))
+        for k, v := range intents </span><span class="cov8" title="1">{
+                go func(k, v string) </span><span class="cov8" title="1">{
+                        defer wg.Done()
+
+                        doc, err := prose.NewDocument(k)
+                        if err != nil </span><span class="cov0" title="0">{
+                                log.Fatal(err)
+                        }</span>
+                        <span class="cov8" title="1">intentTokens := usecase.removeStopWords(doc.Tokens())
+
+                        match := usecase.calculateMatch(messageTokens, intentTokens)
+                        mu.Lock()
+                        if match &gt; maxMatch </span><span class="cov8" title="1">{
+                                maxMatch = match
+                                bestIntent = v
+                        }</span>
+                        <span class="cov8" title="1">mu.Unlock()</span>
+                }(k, v)
+        }
+        <span class="cov8" title="1">wg.Wait()
+
+        return bestIntent</span>
+}
+
+func (usecase useCase) removeStopWords(tokens []prose.Token) []string <span class="cov8" title="1">{
+        var result []string
+        for _, token := range tokens </span><span class="cov8" title="1">{
+                if _, ok := usecase.stopWords[strings.ToLower(token.Text)]; !ok </span><span class="cov8" title="1">{
+                        result = append(result, strings.ToLower(token.Text))
+                }</span>
+        }
+        <span class="cov8" title="1">return result</span>
+}
+
+func (usecase useCase) calculateMatch(messageTokens, intentTokens []string) float64 <span class="cov8" title="1">{
+        matchCount := 0
+        for _, mt := range messageTokens </span><span class="cov8" title="1">{
+                for _, it := range intentTokens </span><span class="cov8" title="1">{
+                        if mt == it </span><span class="cov8" title="1">{
+                                matchCount++
+                                break</span>
+                        }
+                }
+        }
+        <span class="cov8" title="1">return float64(matchCount) / float64(len(messageTokens))</span>
+}
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">package order
+
+import (
+        "context"
+
+        "github.com/LeandroFranciscato/go-chatbot/internal/domain/entity"
+        "github.com/LeandroFranciscato/go-chatbot/internal/repo"
+
+        "go.mongodb.org/mongo-driver/bson"
+        "go.mongodb.org/mongo-driver/bson/primitive"
+)
+
+type Order interface {
+        FindByCustomer(ctx context.Context, customer primitive.ObjectID) ([]entity.Order, error)
+        UpdateOne(ctx context.Context, order entity.Order) error
+        FindOne(ctx context.Context, customerID primitive.ObjectID, orderID primitive.ObjectID) (entity.Order, error)
+}
+
+type useCase struct {
+        repo repo.Repo[entity.Order]
+}
+
+func New(repo repo.Repo[entity.Order]) Order <span class="cov0" title="0">{
+        return useCase{repo}
+}</span>
+
+func (usecase useCase) FindByCustomer(ctx context.Context, customerID primitive.ObjectID) ([]entity.Order, error) <span class="cov8" title="1">{
+        return usecase.repo.Find(ctx,
+                bson.D{
+                        {Key: "customer._id", Value: customerID},
+                },
+        )
+}</span>
+
+func (usecase useCase) UpdateOne(ctx context.Context, order entity.Order) error <span class="cov8" title="1">{
+        return usecase.repo.UpdateOne(ctx, order)
+}</span>
+
+func (usecase useCase) FindOne(ctx context.Context, customerID primitive.ObjectID, orderID primitive.ObjectID) (entity.Order, error) <span class="cov8" title="1">{
+        return usecase.repo.FindOne(ctx,
+                bson.D{
+                        {Key: "$and", Value: bson.A{
+                                bson.D{{Key: "customer._id", Value: customerID}},
+                                bson.D{{Key: "_id", Value: orderID}}},
+                        },
+                },
+        )
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
