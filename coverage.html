@@ -61,7 +61,7 @@
 				
 				<option value="file2">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/chat_list.go (44.4%)</option>
 				
-				<option value="file3">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/chat_review.go (61.5%)</option>
+				<option value="file3">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/chat_review.go (72.3%)</option>
 				
 				<option value="file4">github.com/LeandroFranciscato/go-chatbot/internal/delivery/rest/router/home.go (62.5%)</option>
 				
@@ -287,7 +287,7 @@ func (router router) reviewChatHandler(c *gin.Context, flow flow.Flow) <span cla
         // identify the step user is
         <span class="cov8" title="1">step := 1
         stepStr := c.Request.FormValue("step")
-        if stepStr != "" </span><span class="cov0" title="0">{
+        if stepStr != "" </span><span class="cov8" title="1">{
                 step, err = strconv.Atoi(stepStr)
                 if err != nil </span><span class="cov0" title="0">{
                         c.String(http.StatusBadRequest, "error parsing step :"+err.Error())
@@ -296,7 +296,7 @@ func (router router) reviewChatHandler(c *gin.Context, flow flow.Flow) <span cla
         }
 
         // if user is in a step ahead, just render the chat form
-        <span class="cov8" title="1">if chatHistory.CurrentStep &gt; step </span><span class="cov0" title="0">{
+        <span class="cov8" title="1">if chatHistory.CurrentStep &gt; step </span><span class="cov8" title="1">{
                 c.HTML(http.StatusOK, "chat_review.html", gin.H{
                         "title":       flow.Name(),
                         "step":        strconv.Itoa(chatHistory.CurrentStep),
@@ -316,7 +316,7 @@ func (router router) reviewChatHandler(c *gin.Context, flow flow.Flow) <span cla
         timestamp := time.Now().Format(time.DateTime)
         nextStep := step
         botAnswer := ""
-        if userAnswer != "" </span><span class="cov0" title="0">{
+        if userAnswer != "" </span><span class="cov8" title="1">{
                 chatHistoryStr += `&lt;div class="user-message"&gt;&lt;b&gt;You:&lt;/b&gt; ` + userAnswer + `&lt;br&gt;&lt;small&gt;` + timestamp + `&lt;/small&gt;&lt;/div&gt;`
                 nextStep, botAnswer = flow.Answer(step, userAnswer)
                 chatHistoryStr += `&lt;div class="bot-message"&gt;&lt;b&gt;Bot:&lt;/b&gt; ` + botAnswer + `&lt;br&gt;&lt;small&gt;` + timestamp + `&lt;/small&gt;&lt;/div&gt;`
